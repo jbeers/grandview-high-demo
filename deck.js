@@ -2,8 +2,8 @@ const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const slides = all('section')
 let current, state, hint = -1, started
-const seat = () => $('#seat').value
-const ssh = () => `ssh -p 2222 ${seat()}@${state.host}`
+const example = () => state.users[0]
+const ssh = () => `ssh -p 2222 ${example()}@${state.host}`
 const page = user => `/site/${user}/test.html`
 
 function navigate(index) {
@@ -41,26 +41,16 @@ $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen(
 window.onhashchange = showSlide
 window.onkeydown = e => {
   if (e.key === 'Escape') navigate(current)
-  if (e.target.matches('select') || e.altKey || e.ctrlKey || e.metaKey) return
+  if (e.altKey || e.ctrlKey || e.metaKey) return
   if (e.key === 'ArrowRight') navigate(current + 1)
   if (e.key === 'ArrowLeft') navigate(current - 1)
 }
 showSlide()
 
-function updateSeat() {
-  all('[data-ssh]').forEach(node => node.textContent = ssh())
-  $('[data-page]').href = page(seat())
-  $('[data-page]').textContent = state.host + page(seat())
-  if (state.preview && state.phase === 'race') {
-    $('#simulate').textContent = state.results.some(([u]) => u === seat()) ? 'Reset race' : 'Finish seat'
-  }
-  updateHint()
-}
-$('#seat').onchange = updateSeat
 function updateHint() {
   if (!state) return
   const hints = [ssh(), 'cd ~  then run:  find . -name WIN_THE_GAME.txt',
-    `echo "${seat()}" >> PATH   (replace PATH with the find result)`]
+    `echo "${example()}" >> PATH   (replace PATH with the find result)`]
   $('#hint').textContent = hints[hint] || 'Hints appear here. Try it from memory first!'
   all('#hints button').forEach((button, i) => {
     button.textContent = `${i <= hint ? 'Show' : 'Reveal'} hint ${i + 1}`
@@ -97,22 +87,25 @@ function draw() {
   }
 }
 function initialize() {
-  for (const user of state.users) $('#seat').add(new Option(user, user))
+
   $('[data-home]').textContent = state.host
   $('[data-home]').href = '/'
   $('[data-speaker]').textContent = state.speaker
-  updateSeat()
+  all('[data-ssh]').forEach(node => node.textContent = ssh())
+  all('[data-example]').forEach(node => node.textContent = example())
+  $('[data-page]').href = page(example())
+  $('[data-page]').textContent = state.host + page(example())
   if (state.preview) rehearsal()
 }
 function rehearsal() {
   $('aside').hidden = false
   $('#connect').onclick = () => {
     if (state.phase === 'ready') return
-    state.online = state.online.includes(seat()) ? state.online.filter(u => u !== seat()) : [...state.online, seat()]
+    state.online = state.online.includes(example()) ? state.online.filter(u => u !== example()) : [...state.online, example()]
     draw()
   }
   $('#publish').onclick = () => {
-    if (!state.published.includes(seat())) state.published.push(seat())
+    if (!state.published.includes(example())) state.published.push(example())
     draw()
   }
   $('#simulate').onclick = () => {
@@ -120,9 +113,9 @@ function rehearsal() {
       state.phase = 'race'
       started = Date.now()
       $('#simulate').textContent = 'Finish seat'
-    } else if (state.phase === 'race' && !state.results.some(([u]) => u === seat())) {
-      if (!state.online.includes(seat())) state.online.push(seat())
-      state.results.push([seat(), (Date.now() - started) / 1000])
+    } else if (state.phase === 'race' && !state.results.some(([u]) => u === example())) {
+      if (!state.online.includes(example())) state.online.push(example())
+      state.results.push([example(), (Date.now() - started) / 1000])
       $('#simulate').textContent = 'Reset race'
     } else {
       state.phase = 'ready'

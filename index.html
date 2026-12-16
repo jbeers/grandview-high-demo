@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<header><strong><b>&gt;_</b> Cloud Lab</strong><span id="feed" role="status">Connecting…</span><label>Seat <select id="seat" aria-label="Choose your login"></select></label><button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/></svg></button></header>
+<header><strong><b>&gt;_</b> Cloud Lab</strong><span id="feed" role="status">Connecting…</span><button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/></svg></button></header>
 <article>
 <section data-title="Welcome" class="hero">
 <div><small>Hands-on workshop</small><h1>Your first<br><em>cloud server<span>_</span></em></h1>
@@ -51,7 +51,7 @@
 <div class="pair"><div><h3>Windows</h3>Press the Windows key, type <strong>PowerShell</strong>, then press Enter.</div><div><h3>Mac</h3>Press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <strong>Terminal</strong>, then press Return.</div></div>
 <p class="note">On a Chromebook? Ask for the school’s SSH client or pair up with a neighbor.</p></section>
 <section data-title="SSH sign-in"><small>Secure shell · SSH</small><h2>Connect to the server.</h2>
-<p>Select the username on your card in the top right. Type this in your terminal and press Enter.</p>
+<p>Your username is an element. Replace <code data-example></code> with the name on your card, then press Enter.</p>
 <pre data-ssh></pre>
 <ol><li><strong>First visit?</strong> Check the fingerprint with me. If it matches, type <code>yes</code> and press Enter.</li><li>Type your password and press Enter. <strong>Nothing appears as you type.</strong> That’s normal!</li><li>Look for your username and a <code>$</code> prompt. You’re in.</li></ol></section>
 <section data-title="Roll call"><small>SSH · Roll call</small><h2>Who’s connected?</h2><pre data-ssh></pre>
@@ -64,14 +64,24 @@
 find . -name README.txt</pre>
 <div class="trio"><div><h3><code>~</code></h3>Your home folder. Ours is <code>/work</code>.</div><div><h3><code>.</code></h3>Start here and look inside every folder below it.</div><div><h3><code>-name</code></h3>Match this filename exactly. Capitals matter!</div></div>
 <p class="note">Found <code>./README.txt</code>? Type <code>cat ./README.txt</code> to read it.</p></section>
-<section data-title="Write HTML"><small>Publish · Step 1</small><h2>Make a page with nano.</h2><p>Nano is a text editor inside your terminal. Run these two commands:</p>
+<section data-title="Create and check a file"><small>Publish · Step 1</small><h2>Did it save?</h2>
+<p>Run one command at a time. What changes between the two <code>ls</code> commands?</p>
+<div class="rows compact">
+<code>cd ~/web</code><span>Go to your web folder.</span>
+<code>ls</code><span>See what’s there. Empty is OK!</span>
+<code>echo "&lt;h1&gt;Hello world&lt;/h1&gt;" &gt; test.html</code><span>Write a heading to a new file.</span>
+<code>ls</code><span>Look for <code>test.html</code>.</span>
+<code>cat test.html</code><span>Read the file in your terminal.</span>
+</div>
+<p class="note">You should see <code>&lt;h1&gt;Hello world&lt;/h1&gt;</code>. Careful: <code>&gt;</code> replaces the contents if the file already exists.</p></section>
+<section data-title="Edit HTML"><small>Publish · Step 2</small><h2>Edit your page with nano.</h2><p>Nano is a text editor inside your terminal. Open the file you just made:</p>
 <pre>cd ~/web
 nano test.html</pre>
-<p>Inside nano, type a heading. Pick a favorite snack, not your real name.</p>
+<p>Use the arrow keys and Backspace to replace <code>Hello world</code> with a favorite snack. Keep the tags:</p>
 <pre>&lt;h1&gt;Team Pizza&lt;/h1&gt;</pre>
 <p class="note">Save: hold <kbd>Ctrl</kbd> and tap <kbd>O</kbd> (letter O), then <kbd>Enter</kbd>. Exit: <kbd>Ctrl</kbd> + <kbd>X</kbd>.</p></section>
-<section data-title="See it online"><small>Publish · Step 2</small><h2>From your folder to the web.</h2>
-<p>Your file has a public address. Open it in a browser:</p><a class="join" data-page target="_blank" rel="noopener noreferrer"></a>
+<section data-title="See it online"><small>Publish · Step 3</small><h2>From your folder to the web.</h2>
+<p>This is the example page. To see yours, replace <code data-example></code> in the address with your element.</p><a class="join" data-page target="_blank" rel="noopener noreferrer"></a>
 <div class="pair"><div><h3>One server, many pages</h3>You can edit only your own folder. Anyone with your link can read the page.</div><div><h3>Make a change</h3>Open <code>nano test.html</code> again. Edit, save, exit, then refresh your browser.</div></div></section>
 <section data-title="Append a line"><small>Linux · Shortcuts</small><h2>Add a line without nano.</h2>
 <pre>cd ~/web
@@ -79,9 +89,9 @@ echo "&lt;p&gt;Extra cheese, please.&lt;/p&gt;" &gt;&gt; test.html</pre>
 <div class="pair"><div><h3><code>echo</code></h3>Print the text inside the quotes.</div><div><h3><code>&gt;&gt;</code></h3>Send it to the end of the file. A single <code>&gt;</code> replaces the contents!</div></div>
 <p class="note">Refresh your web page. What happens if you run the command twice?</p></section>
 <section data-title="Class gallery"><small>Live gallery</small><h2>Look what we built.</h2>
-<p>Select a published seat to open its page in a new tab.</p><div class="summary"><strong data-published></strong> Green = published · Gray = waiting</div><div class="grid" data-grid="published"></div></section>
+<p>Select a green element to open its page in a new tab.</p><div class="summary"><strong data-published></strong> Green = published · Gray = waiting</div><div class="grid" data-grid="published"></div></section>
 <section data-title="Cheat sheet"><small>Keep this handy</small><h2>Linux cheat sheet</h2>
-<div class="rows compact"><code data-ssh></code><span>Log in from your own computer.</span><code>pwd</code><span>Show my location.</span><code>ls</code><span>List files and folders.</span><code>cd ~/web</code><span>Go to my web folder.</span><code>find . -name README.txt</code><span>Search from here down.</span><code>nano test.html</code><span>Edit. Ctrl+O, Enter, Ctrl+X.</span><code>echo "Hi" &gt;&gt; test.html</code><span>Add a line to a file.</span><code>exit</code><span>Disconnect.</span></div></section>
+<div class="rows compact"><code data-ssh></code><span>Replace <code data-example></code> with your element.</span><code>pwd</code><span>Show my location.</span><code>ls</code><span>List files and folders.</span><code>cd ~/web</code><span>Go to my web folder.</span><code>find . -name README.txt</code><span>Search from here down.</span><code>nano test.html</code><span>Edit. Ctrl+O, Enter, Ctrl+X.</span><code>echo "Hi" &gt;&gt; test.html</code><span>Add a line to a file.</span><code>exit</code><span>Disconnect.</span></div></section>
 <section data-title="Race rules"><small>Final challenge</small><h2>On your marks…</h2><p>I’ll disconnect everyone and hide a fresh file in each home folder. Wait for <strong>GO</strong>.</p>
 <div class="trio"><div><h3>01 · Connect</h3>Use SSH to log back in with your card.</div><div><h3>02 · Search</h3>Find the file named <code>WIN_THE_GAME.txt</code>.</div><div><h3>03 · Finish</h3>Use <code>echo</code> to append just your login name to that file.</div></div>
 <p class="note">First correct line wins. Everyone has a separate copy, so keep going!</p></section>
@@ -92,5 +102,5 @@ echo "&lt;p&gt;Extra cheese, please.&lt;/p&gt;" &gt;&gt; test.html</pre>
 </article>
 <footer><button id="menu" aria-label="Slide list" aria-expanded="false">☰ &nbsp; <span id="number"></span></button><span id="title"></span><div id="track"><div></div></div><button id="back" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><nav hidden></nav></footer>
 </main>
-<aside hidden>Rehearsal only <button id="connect">Toggle SSH</button><button id="publish">Save page</button><button id="simulate">Reset race</button></aside>
+<aside hidden>Rehearsal · <code data-example></code> <button id="connect">Toggle SSH</button><button id="publish">Save page</button><button id="simulate">Reset race</button></aside>
 </body></html>

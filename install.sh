@@ -16,7 +16,13 @@ apt-get install -y openssh-server nano ncurses-term caddy python3 procps nftable
 mkdir -p "$root" /opt/cloudlab
 install -m644 server.py index.html deck.css deck.js /opt/cloudlab/
 install -m755 roundctl /usr/local/sbin/
-printf '{"host":"%s","count":%d,"speaker":"Jacob"}\n' "$host" "$count" > "$root/config.json"
+python3 - "$host" "$count" > "$root/config.json" <<'PY'
+import json, sys
+from server import ELEMENTS
+print(json.dumps(dict(host=sys.argv[1], users=ELEMENTS[:int(sys.argv[2])], speaker='Jacob')))
+PY
+mapfile -t users < <(python3 -c 'import json; print(*json.load(open("/srv/cloudlab/config.json"))["users"], sep="\n")')
+[[ ${#users[@]} == "$count" ]]
 groupadd cloudclass
 # Keep classroom credentials out of the regular admin service, including SFTP.
 printf 'DenyGroups cloudclass\n' > /etc/ssh/sshd_config.d/00-cloudclass.conf
@@ -36,8 +42,7 @@ cp -a /usr/share/terminfo "$base/usr/share/"
 mkdir -p "$base/work/"{archive/blue,studio/sound,library/maps,vault/keys}
 printf 'Welcome! Try: ls, then cd web. Use exit to leave.\n' > "$base/work/README.txt"
 printf 'export PATH=/bin HOME=/work LANG=C PS1="\\u:\\w$ "\n' > "$base/etc/profile"
-for ((i=1; i<=count; i++)); do
-  printf -v user 'lab%02d' "$i"
+for user in "${users[@]}"; do
   useradd -M -U -G cloudclass -d /work -s /bin/bash "$user"
   pass=$(python3 -c 'import secrets; print(secrets.token_hex(6))')
   printf '%s:%s\n' "$user" "$pass" | chpasswd
@@ -56,7 +61,7 @@ done
 # Bash supports network redirection. Block student-originated connections, including metadata.
 {
   echo 'table inet cloudlab { chain output { type filter hook output priority 0; policy accept;'
-  for ((i=1; i<=count; i++)); do printf 'meta skuid lab%02d reject\n' "$i"; done
+  for user in "${users[@]}"; do printf 'meta skuid %s reject\n' "$user"; done
   echo '}'
   echo '}'
 } > /etc/cloudlab.nft

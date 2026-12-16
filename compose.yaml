@@ -1,0 +1,30 @@
+name: gvh-ssh-demo
+services:
+  slides:
+    image: docker.io/library/python:3.13-slim
+    user: "65534:65534"
+    read_only: true
+    working_dir: /app
+    command: ["python", "-B", "server.py"]
+    environment:
+      BIND_ADDRESS: 0.0.0.0
+    volumes:
+      - ./server.py:/app/server.py:ro,Z
+      - ./index.html:/app/index.html:ro,Z
+      - ./deck.css:/app/deck.css:ro,Z
+      - ./deck.js:/app/deck.js:ro,Z
+    expose:
+      - "8787"
+    labels:
+      traefik.enable: 'true'
+      homepage.group: Applications
+      homepage.name: Cloud Lab
+      homepage.href: ${HOMEPAGE_URL:-https://slides.gvh-ssh-demo.lab1.home.arpa}
+      homepage.description: Interactive SSH and Linux workshop rehearsal
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: proxy

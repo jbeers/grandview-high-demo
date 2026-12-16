@@ -41,7 +41,8 @@ elif sys.argv[1] == 'practice':
 else:
     ssh('stop')  # Kill the entire student service cgroup, not the admin SSH service.
     target = secrets.choice(['archive/blue', 'studio/sound', 'library/maps', 'vault/keys']) + '/WIN_THE_GAME.txt'
-    for home in root.glob('lab[0-9][0-9]/work'):
+    for user in json.loads((root / 'config.json').read_text())['users']:
+        home = root / user / 'work'
         # Only touch root-controlled directories, never traverse the writable web folder.
         for folder in ('archive/blue', 'studio/sound', 'library/maps', 'vault/keys'):
             (home / folder / 'WIN_THE_GAME.txt').unlink(missing_ok=True)

@@ -13,6 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = Path('/srv/cloudlab')
 STATE = ROOT / 'round.json'
+ELEMENTS = """neon gold iron zinc helium carbon copper silver oxygen argon sulfur tin
+boron xenon cobalt nickel radon iodine lead sodium lithium silicon radium krypton
+mercury barium calcium osmium cesium bromine gallium indium iridium uranium bismuth platinum""".split()
 PAGES = {'/': ('index.html', 'text/html'), '/deck.css': ('deck.css', 'text/css'),
          '/deck.js': ('deck.js', 'text/javascript')}
 
@@ -32,14 +35,14 @@ def read_regular(path):
 def online():
     # The dedicated Ubuntu 24.04 sshd changes its child process title on PTY login.
     processes = subprocess.check_output(['ps', '-eo', 'args='], text=True, errors='replace')
-    return set(re.findall(r'^sshd: (lab\d+)@pts/', processes, re.M))
+    return set(re.findall(r'^sshd: ([a-z]+)@pts/', processes, re.M))
 
 
 class Board:
     def __init__(self, config, root=ROOT):
         self.config = config
         self.root = root
-        self.users = [f'lab{i:02}' for i in range(1, config['count'] + 1)]
+        self.users = config['users']
         self.round = None
         self.finish = {}
 
@@ -85,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
             if snapshot is None:
                 return self.send_error(503)
             mime, body = 'application/json', snapshot
-        elif (match := re.fullmatch(r'/site/(lab\d+)/test.html', path)) and match[1] in board.users:
+        elif (match := re.fullmatch(r'/site/([a-z]+)/test.html', path)) and match[1] in board.users:
             body, _ = read_regular(board.root / match[1] / 'work/web/test.html')
             if body is None:
                 return self.send_error(404, 'Save web/test.html first (maximum 64 KiB)')
@@ -110,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     live = '--live' in sys.argv
     config = json.loads((ROOT / 'config.json').read_text()) if live else {
-        'host': 'lab.example.org', 'count': 24, 'preview': True, 'speaker': 'Jacob'}
+        'host': 'lab.example.org', 'users': ELEMENTS[:24], 'preview': True, 'speaker': 'Jacob'}
     board = Board(config)
     snapshot = None
     if live:
@@ -118,5 +121,6 @@ if __name__ == '__main__':
     else:
         snapshot = json.dumps(board.sample({'phase': 'practice'}, set(board.users[1:6]))).encode()
     port = int(os.environ.get('PORT', 8787))
-    print(f'http://127.0.0.1:{port}', flush=True)
-    ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+    bind = os.environ.get('BIND_ADDRESS', '127.0.0.1')
+    print(f'http://{bind}:{port}', flush=True)
+    ThreadingHTTPServer((bind, port), Handler).serve_forever()
