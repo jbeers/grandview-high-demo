@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Lab • Your first cloud server</title>
+<link rel="stylesheet" href="/deck.css">
+<script defer src="/deck.js"></script>
+</head>
+<body>
+<main>
+<header><strong><b>&gt;_</b> Cloud Lab</strong><span id="feed" role="status">Connecting…</span><label>Seat <select id="seat" aria-label="Choose your login"></select></label><button id="full" aria-label="Toggle fullscreen" title="Fullscreen"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/></svg></button></header>
+<article>
+<section data-title="Welcome" class="hero">
+<div><small>Hands-on workshop</small><h1>Your first<br><em>cloud server<span>_</span></em></h1>
+<p>Log in to a remote computer, build a web page, then race to find a hidden file.</p>
+<a class="join" data-home></a></div>
+<svg class="network" viewBox="0 0 440 395" role="img" aria-label="A laptop connected to a stack of three cloud servers">
+<defs>
+<pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#c0d0ef"/></pattern>
+<g id="unit" stroke="#17377b" stroke-width="2.5" stroke-linejoin="round">
+<path d="M215 80l100-51 101 51v40l-101 52-100-52Z" fill="#3664e9"/>
+<path d="M215 80l100 52v40l-100-52Z" fill="#edf3ff"/>
+<path d="M215 80l100-51 101 51-101 52Z" fill="#c9daff"/>
+<path d="M233 108l35 18M330 136l67-34m-67 44 67-34" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="296" cy="143" rx="5" ry="6.5" fill="#20d598"/>
+</g></defs>
+<rect x="3" y="8" width="430" height="370" fill="url(#dots)"/>
+<path d="M207 256l110 58 109-57-110-59Z M14 315l128 69 112-61-130-65Z" fill="#dce7ff"/>
+<path d="M312 262v45l-77 41-73-39" stroke="#2457d6" stroke-width="4" fill="none" stroke-dasharray="8 6"/>
+<use href="#unit" y="117"/><use href="#unit" y="64"/><use href="#unit" y="11"/>
+<path d="M276 94c-16-8-8-20 8-21 1-13 29-21 47-9 20-2 33 8 26 17 18 12-4 23-20 19-13 12-39 10-44-1Z" fill="white" stroke="#2457d6" stroke-width="2.5"/>
+<g stroke="#17377b" stroke-width="3" stroke-linejoin="round">
+<path d="M22 185l9-5 126 65v101L22 283Z" fill="#97b8ff"/>
+<path d="M22 185l126 65v101L22 286Z" fill="#163675"/>
+<path d="M32 201l106 55v77L32 278Z" fill="#2457d6"/>
+<path d="M22 286l126 65 85-43v10l-85 44-126-66Z" fill="#87abff"/>
+<path d="M22 286l126 65 85-43-76-39v77l-9 5Z" fill="#eff5ff"/>
+<path d="M148 351v11M169 292l28 14m-28-2 17 9"/>
+<path d="M53 237l18 24-18 7m28 10 24 12" fill="none" stroke="white" stroke-width="6"/>
+</g></svg>
+</section>
+<section data-title="Meet your guest"><small>Introductions</small><h2>Hi, I’m <em data-speaker>Jacob</em>.</h2>
+<p>I’m your guest for today’s computer science lab. I brought one computer for all of us to share.</p>
+<div class="pair"><div><h3>My turn</h3>How I got into computers, and the first thing I built that actually worked.</div><div><h3>Your turn</h3>What’s one app or game you’d miss if its servers went offline?</div></div></section>
+<section data-title="Cloud servers"><small>Behind the browser</small><h2>Where do these slides live?</h2>
+<p>A <strong>server</strong> is a computer that answers requests from other computers. This page is one of its answers.</p>
+<div class="pair flow"><div><h3>Your browser</h3>“Can I have the slides?”</div><div><h3>Our server</h3>“Here’s the page.”</div></div>
+<p class="note">We rented a small virtual computer in a data center. That’s our piece of the cloud. It runs Linux, an operating system like Windows or macOS.</p></section>
+<section data-title="Open a terminal"><small>Get ready</small><h2>Open a terminal.</h2>
+<p>A terminal lets you talk to a computer by typing commands. Right now, you’re talking to your own computer.</p>
+<div class="pair"><div><h3>Windows</h3>Press the Windows key, type <strong>PowerShell</strong>, then press Enter.</div><div><h3>Mac</h3>Press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <strong>Terminal</strong>, then press Return.</div></div>
+<p class="note">On a Chromebook? Ask for the school’s SSH client or pair up with a neighbor.</p></section>
+<section data-title="SSH sign-in"><small>Secure shell · SSH</small><h2>Connect to the server.</h2>
+<p>Select the username on your card in the top right. Type this in your terminal and press Enter.</p>
+<pre data-ssh></pre>
+<ol><li><strong>First visit?</strong> Check the fingerprint with me. If it matches, type <code>yes</code> and press Enter.</li><li>Type your password and press Enter. <strong>Nothing appears as you type.</strong> That’s normal!</li><li>Look for your username and a <code>$</code> prompt. You’re in.</li></ol></section>
+<section data-title="Roll call"><small>SSH · Roll call</small><h2>Who’s connected?</h2><pre data-ssh></pre>
+<div class="summary"><strong data-total></strong> Green = connected · Red = offline</div><div class="grid" data-grid="online"></div>
+<p class="note">Try <code>exit</code>. Watch your light, then press ↑ and Enter to reconnect.</p></section>
+<section data-title="Explore Linux"><small>Linux · Moving around</small><h2>Where am I?</h2><p>Try one line at a time. Press Enter after each command.</p>
+<div class="rows"><code>pwd</code><span>Print the folder you’re in: <code>/work</code>.</span><code>ls</code><span>List what’s here. Can you spot <code>web</code>?</span><code>cd web</code><span>Change into your web folder. Now try <code>pwd</code> again.</span><code>cd ..</code><span>Go up one folder, back to <code>/work</code>.</span></div></section>
+<section data-title="Find a file"><small>Linux · Search</small><h2>Let Linux do the looking.</h2>
+<pre>cd ~
+find . -name README.txt</pre>
+<div class="trio"><div><h3><code>~</code></h3>Your home folder. Ours is <code>/work</code>.</div><div><h3><code>.</code></h3>Start here and look inside every folder below it.</div><div><h3><code>-name</code></h3>Match this filename exactly. Capitals matter!</div></div>
+<p class="note">Found <code>./README.txt</code>? Type <code>cat ./README.txt</code> to read it.</p></section>
+<section data-title="Write HTML"><small>Publish · Step 1</small><h2>Make a page with nano.</h2><p>Nano is a text editor inside your terminal. Run these two commands:</p>
+<pre>cd ~/web
+nano test.html</pre>
+<p>Inside nano, type a heading. Pick a favorite snack, not your real name.</p>
+<pre>&lt;h1&gt;Team Pizza&lt;/h1&gt;</pre>
+<p class="note">Save: hold <kbd>Ctrl</kbd> and tap <kbd>O</kbd> (letter O), then <kbd>Enter</kbd>. Exit: <kbd>Ctrl</kbd> + <kbd>X</kbd>.</p></section>
+<section data-title="See it online"><small>Publish · Step 2</small><h2>From your folder to the web.</h2>
+<p>Your file has a public address. Open it in a browser:</p><a class="join" data-page target="_blank" rel="noopener noreferrer"></a>
+<div class="pair"><div><h3>One server, many pages</h3>You can edit only your own folder. Anyone with your link can read the page.</div><div><h3>Make a change</h3>Open <code>nano test.html</code> again. Edit, save, exit, then refresh your browser.</div></div></section>
+<section data-title="Append a line"><small>Linux · Shortcuts</small><h2>Add a line without nano.</h2>
+<pre>cd ~/web
+echo "&lt;p&gt;Extra cheese, please.&lt;/p&gt;" &gt;&gt; test.html</pre>
+<div class="pair"><div><h3><code>echo</code></h3>Print the text inside the quotes.</div><div><h3><code>&gt;&gt;</code></h3>Send it to the end of the file. A single <code>&gt;</code> replaces the contents!</div></div>
+<p class="note">Refresh your web page. What happens if you run the command twice?</p></section>
+<section data-title="Class gallery"><small>Live gallery</small><h2>Look what we built.</h2>
+<p>Select a published seat to open its page in a new tab.</p><div class="summary"><strong data-published></strong> Green = published · Gray = waiting</div><div class="grid" data-grid="published"></div></section>
+<section data-title="Cheat sheet"><small>Keep this handy</small><h2>Linux cheat sheet</h2>
+<div class="rows compact"><code data-ssh></code><span>Log in from your own computer.</span><code>pwd</code><span>Show my location.</span><code>ls</code><span>List files and folders.</span><code>cd ~/web</code><span>Go to my web folder.</span><code>find . -name README.txt</code><span>Search from here down.</span><code>nano test.html</code><span>Edit. Ctrl+O, Enter, Ctrl+X.</span><code>echo "Hi" &gt;&gt; test.html</code><span>Add a line to a file.</span><code>exit</code><span>Disconnect.</span></div></section>
+<section data-title="Race rules"><small>Final challenge</small><h2>On your marks…</h2><p>I’ll disconnect everyone and hide a fresh file in each home folder. Wait for <strong>GO</strong>.</p>
+<div class="trio"><div><h3>01 · Connect</h3>Use SSH to log back in with your card.</div><div><h3>02 · Search</h3>Find the file named <code>WIN_THE_GAME.txt</code>.</div><div><h3>03 · Finish</h3>Use <code>echo</code> to append just your login name to that file.</div></div>
+<p class="note">First correct line wins. Everyone has a separate copy, so keep going!</p></section>
+<section data-title="Live race" class="race"><small>Final challenge · Live standings</small><h2 id="raceTitle">Waiting for the start</h2>
+<p>Connect → find <code>WIN_THE_GAME.txt</code> → append your username.</p>
+<div class="summary"><strong id="leader"></strong> Green = online · # = finish place</div><div class="grid" data-grid="race"></div>
+<div id="hints"><button>Reveal hint 1</button><button>Reveal hint 2</button><button>Reveal hint 3</button></div><pre id="hint">Hints appear here. Try it from memory first!</pre></section>
+</article>
+<footer><button id="menu" aria-label="Slide list" aria-expanded="false">☰ &nbsp; <span id="number"></span></button><span id="title"></span><div id="track"><div></div></div><button id="back" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><nav hidden></nav></footer>
+</main>
+<aside hidden>Rehearsal only <button id="connect">Toggle SSH</button><button id="publish">Save page</button><button id="simulate">Reset race</button></aside>
+</body></html>

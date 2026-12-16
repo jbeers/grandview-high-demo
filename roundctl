@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""Teacher-only controller. Never exposed through HTTP."""
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+import time
+
+root = Path('/srv/cloudlab')
+state = root / 'round.json'
+service = 'cloudlab-ssh.service'
+
+
+def save(**values):
+    tmp = state.with_suffix('.tmp')
+    tmp.write_text(json.dumps(values))
+    tmp.chmod(0o644)
+    tmp.replace(state)
+
+
+def ssh(action):
+    subprocess.run(['systemctl', action, service], check=True)
+
+
+if os.geteuid() or sys.argv[1:] not in (['ready'], ['go'], ['practice']):
+    sys.exit('Usage: sudo roundctl ready | go | practice')
+
+if sys.argv[1] == 'go':
+    current = json.loads(state.read_text())
+    if current['phase'] != 'ready':
+        sys.exit('Run roundctl ready first.')
+    save(phase='race', target=current['target'], start=time.time_ns())
+    ssh('start')
+    print('GO!')
+elif sys.argv[1] == 'practice':
+    save(phase='practice')
+    ssh('start')
+    print('Practice logins open.')
+else:
+    ssh('stop')  # Kill the entire student service cgroup, not the admin SSH service.
+    target = secrets.choice(['archive/blue', 'studio/sound', 'library/maps', 'vault/keys']) + '/WIN_THE_GAME.txt'
+    for home in root.glob('lab[0-9][0-9]/work'):
+        # Only touch root-controlled directories, never traverse the writable web folder.
+        for folder in ('archive/blue', 'studio/sound', 'library/maps', 'vault/keys'):
+            (home / folder / 'WIN_THE_GAME.txt').unlink(missing_ok=True)
+        goal = home / target
+        goal.touch(exist_ok=False)
+        os.chown(goal, 0, (home / 'web').stat().st_gid)
+        goal.chmod(0o664)
+    save(phase='ready', target=target)
+    print('Everyone disconnected. Run sudo roundctl go to open logins.')

@@ -1,0 +1,74 @@
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+from unittest.mock import patch
+
+import server
+
+
+class LabTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.board = server.Board({'count': 2}, self.root)
+        for user in self.board.users:
+            (self.root / user / 'work/web').mkdir(parents=True)
+        self.web = self.root / 'lab01/work/web/test.html'
+
+    def test_sessions(self):
+        listing = 'sshd: lab01@pts/2\nsshd: lab01@pts/3\nsshd: lab02 [priv]\nsshd: root@pts/1'
+        with patch('server.subprocess.check_output', return_value=listing):
+            state = {'phase': 'practice'}
+            self.assertEqual(self.board.sample(state, server.online())['online'], ['lab01'])
+            self.assertEqual(self.board.sample(state, set())['online'], [])
+
+    def test_private_scores_in_write_order_and_reset(self):
+        race = {'phase': 'race', 'target': 'WIN_THE_GAME.txt', 'start': 0}
+        a, b = [self.root / u / 'work' / race['target'] for u in self.board.users]
+        a.write_text('lab02\n')
+        self.assertEqual(self.board.sample(race, {'lab01'})['results'], [])
+        a.write_text('lab02\nlab01\n')
+        b.write_text('lab02\n')
+        os.utime(a, (2, 2))
+        os.utime(b, (1, 1))
+        results = [['lab02', 1.0], ['lab01', 2.0]]
+        self.assertEqual(self.board.sample(race, set())['results'], results)
+        b.write_text('')
+        self.assertEqual(self.board.sample(race, set())['results'], results)
+        self.assertEqual(self.board.sample({'phase': 'ready'}, set())['results'], [])
+
+    def test_public_http(self):
+        self.web.write_text('<h1>Pizza</h1>')
+        status = json.dumps(self.board.sample({'phase': 'practice'}, set())).encode()
+        with patch.multiple(server, board=self.board, snapshot=status, create=True), \
+                server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler) as http:
+            threading.Thread(target=http.serve_forever, daemon=True).start()
+            try:
+                def get(path):
+                    return urllib.request.urlopen(f'http://127.0.0.1:{http.server_port}{path}', timeout=2)
+                self.assertIn(b'Cloud Lab', get('/').read())
+                self.assertEqual(json.load(get('/status'))['published'], ['lab01'])
+                url = '/site/lab01/test.html'
+                with get(url) as response:
+                    self.assertEqual(response.read(), self.web.read_bytes())
+                    self.assertIn('sandbox', response.headers['Content-Security-Policy'])
+                for path in ['/site/lab02/test.html', '/site/lab01/../secret', '/roundctl', '/status/go']:
+                    with self.assertRaises(urllib.error.HTTPError) as error:
+                        get(path)
+                    self.assertEqual(error.exception.code, 404)
+                self.web.unlink()
+                self.web.symlink_to(__file__)
+                with self.assertRaises(urllib.error.HTTPError):
+                    get(url)
+                self.web.unlink()
+                os.mkfifo(self.web)
+                with self.assertRaises(urllib.error.HTTPError):
+                    get(url)
+            finally:
+                http.shutdown()
