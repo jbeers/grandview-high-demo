@@ -1,0 +1,19 @@
+[Unit]
+Description=Temporary classroom Pi relay
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+LoadCredential=key:/run/cloudlab-pi.key
+LoadCredential=seats:/etc/cloudlab-pi.seats
+ExecStart=/usr/bin/python3 /opt/cloudlab/gateway.py
+RuntimeMaxSec=2h
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=160M
+TasksMax=40
+LimitCORE=0

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Lab | Workshop directory</title>
+<script>
+if (/^#\d+$/.test(location.hash)) location.replace('/slides' + location.hash)
+</script>
+<style>
+body { margin:0; background:#edf1f7; color:#132343; font:1rem/1.5 system-ui,sans-serif }
+main { max-width:64rem; margin:auto; padding:clamp(1rem,5vw,4rem) }
+header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; background:white; padding:2rem; border-radius:1rem }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(2rem,5vw,3.5rem); letter-spacing:-.05em; line-height:1.15 }
+h2 { margin-top:2rem }
+p { color:#52637e }
+a { text-decoration:none; border-radius:.75rem; padding:.85rem 1rem; font-weight:650 }
+header a { background:#2457d6; color:white }
+nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.75rem; margin-top:1rem }
+nav a { background:white; color:#132343; font-family:monospace; font-size:1.1rem }
+span { display:block; font:normal .85rem/1.6 system-ui,sans-serif; color:#52637e }
+.live { color:#087254 }
+a:hover,a:focus-visible { outline:3px solid #2457d6; outline-offset:3px }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Cloud Lab</h1><a href="/slides">Open slides →</a></header>
+<h2>Student home pages</h2>
+<p>Choose an account to visit its page. Save <code>~/web/test.html</code> over SSH to publish.</p>
+<nav aria-label="Student home pages"><!-- accounts --></nav>
+</main>
+<script>
+const accounts = document.querySelectorAll('nav a')
+async function refresh() {
+  let published
+  try {
+    const response = await fetch('/status', {signal: AbortSignal.timeout(4000)})
+    published = (await response.json()).published
+  } catch {
+    // Keep the links usable if the dashboard is offline.
+  }
+  for (const link of accounts) {
+    const label = link.querySelector('span')
+    const live = published?.includes(link.firstChild.data)
+    label.textContent = !published ? 'Status unavailable' : live ? 'Published' : 'Not published yet'
+    label.classList.toggle('live', !!live)
+  }
+  setTimeout(refresh, 5000)
+}
+refresh()
+</script>
+</body>
+</html>

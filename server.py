@@ -16,7 +16,7 @@ STATE = ROOT / 'round.json'
 ELEMENTS = """neon gold iron zinc helium carbon copper silver oxygen argon sulfur tin
 boron xenon cobalt nickel radon iodine lead sodium lithium silicon radium krypton
 mercury barium calcium osmium cesium bromine gallium indium iridium uranium bismuth platinum""".split()
-PAGES = {'/': ('index.html', 'text/html'), '/deck.css': ('deck.css', 'text/css'),
+PAGES = {'/slides': ('index.html', 'text/html'), '/deck.css': ('deck.css', 'text/css'),
          '/deck.js': ('deck.js', 'text/javascript')}
 
 
@@ -81,17 +81,26 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.partition('?')[0]
         mime = 'text/html'
-        if path in PAGES:
+        if path == '/':
+            links = ''.join(f'<a href="/site/{user}/">{user}<span></span></a>' for user in board.users)
+            body = (HERE / 'home.html').read_text().replace('<!-- accounts -->', links).encode()
+        elif path in PAGES:
             name, mime = PAGES[path]
             body = (HERE / name).read_bytes()
         elif path == '/status':
             if snapshot is None:
                 return self.send_error(503)
             mime, body = 'application/json', snapshot
-        elif (match := re.fullmatch(r'/site/([a-z]+)/test.html', path)) and match[1] in board.users:
+        elif (match := re.fullmatch(r'/site/([a-z]+)/(?:test\.html)?', path)) and match[1] in board.users:
             body, _ = read_regular(board.root / match[1] / 'work/web/test.html')
             if body is None:
-                return self.send_error(404, 'Save web/test.html first (maximum 64 KiB)')
+                if not path.endswith('/'):
+                    return self.send_error(404, 'Save web/test.html first (maximum 64 KiB)')
+                body = (f'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'
+                        f'<title>{match[1]} | Cloud Lab</title><h1>{match[1]}</h1>'
+                        '<p>No page published yet. Save <code>~/web/test.html</code> '
+                        '(up to 64 KiB) over SSH, then refresh this page.</p>'
+                        '<a href="/">Back to Cloud Lab</a></html>').encode()
         else:
             return self.send_error(404)
         self.send_response(200)

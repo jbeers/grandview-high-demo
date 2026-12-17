@@ -20,7 +20,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y openssh-server nano ncurses-term caddy python3 procps nftables
 mkdir -p "$root" /opt/cloudlab
-install -m644 server.py index.html deck.css deck.js /opt/cloudlab/
+install -m644 server.py home.html index.html deck.css deck.js /opt/cloudlab/
 install -m755 roundctl /usr/local/sbin/
 python3 - "$host" "$count" "$origin" > "$root/config.json" <<'PY'
 import json, sys
@@ -43,7 +43,9 @@ for bin in bash ls find nano cat; do
     cp -L --parents "$lib" "$base/"
   done
 done
-cp -a /lib/terminfo "$base/lib/"
+if [[ -d /lib/terminfo ]]; then
+  cp -a /lib/terminfo "$base/lib/"
+fi
 cp -a /usr/share/terminfo "$base/usr/share/"
 mkdir -p "$base/work/"{archive/blue,studio/sound,library/maps,vault/keys}
 printf 'Welcome! Try: ls, then cd web. Use exit to leave.\n' > "$base/work/README.txt"

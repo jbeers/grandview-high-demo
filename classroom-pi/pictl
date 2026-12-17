@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+case ${1:-} in
+  start)
+    umask 077
+    read -rsp 'OpenCode Go API key (hidden): ' key
+    echo
+    [[ -n $key ]] || exit 1
+    trap 'rm -f /run/cloudlab-pi.key' EXIT
+    printf '%s' "$key" > /run/cloudlab-pi.key
+    unset key
+    systemctl restart cloudlab-pi
+    for i in {1..15}; do
+      if ss -Hlt 'sport = :943' | grep -q '127.0.0.1:943'; then
+        echo 'Pi relay listening for up to two hours. Test a student prompt to verify the key.'
+        exit 0
+      fi
+      sleep 1
+      systemctl is-active --quiet cloudlab-pi || break
+    done
+    systemctl stop cloudlab-pi
+    echo 'Could not start. Check journalctl -u cloudlab-pi.' >&2
+    exit 1 ;;
+  stop) systemctl stop cloudlab-pi ;;
+  status) systemctl status cloudlab-pi ;;
+  *) echo 'Usage: pictl start|stop|status' >&2; exit 1 ;;
+esac

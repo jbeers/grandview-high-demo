@@ -4,7 +4,8 @@
 
 Run `python3 server.py` (Python 3.10+), then open **http://127.0.0.1:8787/**. Set `PORT` to use another port. No packages, credentials or cloud account needed. This is a simulation; do not try to SSH to the example IP (203.0.113.42 is reserved for documentation).
 
-- Use ← / →, the slide-number menu, or a URL like `/#7` (roll call), `/#15` (cheat sheet) or `/#17` (race). Students navigate independently. Hints toggle on the screen you click, so project your browser. They are memory aids, not locked secrets.
+- Open **Slides** from the directory at `/`. Each `/site/USERNAME/` shows that account’s `web/test.html` or publishing instructions. Simulated saves in rehearsal only affect the slides.
+- Use ← / →, the slide-number menu, or a URL like `/slides#7` (roll call), `/slides#15` (cheat sheet) or `/slides#17` (race). Students navigate independently. Hints toggle on the screen you click, so project your browser. They are memory aids, not locked secrets.
 - The example login is `neon`. **Toggle SSH** changes its dot and **Save page** simulates publication. Try **Reset race → Go! → Finish seat** on the final slide. Reload to start over.
 - Edit the introduction in `index.html` before deploying. Replace the “My turn” prompt with one specific story. The default first name is Jacob. Change `speaker` in `server.py` for preview and `install.sh` for live setup.
 - Run `python3 -m unittest -v` for HTTP, scoring and session parsing checks. These do not provision a machine or exercise real SSH.
@@ -32,17 +33,25 @@ The installer is for a **fresh disposable Ubuntu 24.04 LTS Droplet only**. It mo
 3. From this directory on your laptop, replace `DROPLET_IP` everywhere with the public IPv4 address, without a URL prefix. Last argument is seat count (1–36). The installer is not designed to be rerun; use a fresh Droplet after a partial install.
 
 ```sh
-scp server.py index.html deck.css deck.js install.sh roundctl root@DROPLET_IP:/root/
+scp server.py home.html index.html deck.css deck.js install.sh roundctl root@DROPLET_IP:/root/
 ssh root@DROPLET_IP
 bash /root/install.sh DROPLET_IP 24
 ```
 
-4. Save the printed ED25519 **SHA256 fingerprint** to show students. Retrieve it again with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Confirm a second admin login works. Open `http://DROPLET_IP/` and look for **Live**. Use the explicit `http://` prefix.
+4. Save the printed ED25519 **SHA256 fingerprint** to show students. Retrieve it again with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Confirm a second admin login works. Open `http://DROPLET_IP/` and select **Slides**. Look for **Live**. Use the explicit `http://` prefix.
 5. Privately print `/root/seats.txt` and cut it into individual slips. Do **not** project this file. Each student receives one username and password. Usernames are lowercase elements from `server.py` (neon, gold, iron, …). Ask students to replace `neon` with their own element in each example.
+
+### Temporary classroom access on ghs
+
+Prefer a school allowlist when available. On `ghs` with UFW default-deny inbound, `classctl` is installed at `/usr/local/sbin/classctl` (install manually with `install -m755 classctl /usr/local/sbin/` on a replacement VM). Run `ssh ghs classctl open` from the approved admin network for a three-hour **public IPv4** window on ports 80 and 2222. Student SSH allows bursts of 40 connection attempts per source IP, then replenishes one per second. This does not override provider firewalls.
+
+For admin access via hotspot, check the laptop's public IPv4 on the hotspot with `curl -4 https://api.ipify.org`, switch back to the approved admin network, then use `ssh ghs classctl open HOTSPOT_IPV4` instead. This also temporarily permits that IP on port 22. Carrier IPs can change; keep provider console access available. Verify `ssh ghs` from the hotspot before leaving. The separate Pi relay has its own two-hour timer (see `classroom-pi/README.md`).
+
+Check `ssh ghs classctl status`. Save student work before `ssh ghs classctl close` or expiry: both remove temporary rules and disconnect active IPv4 student SSH and HTTP connections. Established admin sessions remain connected. The temporary rules do not survive reboot.
 
 ### Dress rehearsal on the actual Droplet
 
-- In two separate terminals connect with `ssh -p 2222 neon@DROPLET_IP` and `gold` respectively. Compare fingerprints before accepting. Watch `/#7` turn green. Type `exit` in one and verify only its dot changes. The dashboard samples Ubuntu 24.04 OpenSSH PTY process titles, not cached login records. An abrupt Wi-Fi loss may take a keepalive timeout to register.
+- In two separate terminals connect with `ssh -p 2222 neon@DROPLET_IP` and `gold` respectively. Compare fingerprints before accepting. Watch `/slides#7` turn green. Type `exit` in one and verify only its dot changes. The dashboard samples Ubuntu 24.04 OpenSSH PTY process titles, not cached login records. An abrupt Wi-Fi loss may take a keepalive timeout to register.
 - As neon, run `cd ~/web`, `ls`, `echo "<h1>Hello world</h1>" > test.html`, `ls`, then `cat test.html`. Run `nano test.html` and replace `Hello world` with `Pizza`, Ctrl+O, Enter, Ctrl+X. Open `/site/neon/test.html` on the deck host. In gold confirm `ls ~/web` is still empty and that publishing there leaves neon unchanged. Only `web/test.html` (≤64 KiB) is served. HTML is public, sandboxed, and scripts and external resources are blocked. Never enter private data. Pages live in small memory-backed folders and vanish on reboot.
 - Test the complete race below. Confirm admin SSH and the slides stay up during reset, student sessions close, and login stays closed until GO. After testing, run `sudo roundctl practice`. To remove demo content before class, clear the page from nano or reserve your test seat as the demo seat.
 - Troubleshooting: `sudo systemctl status cloudlab cloudlab-ssh caddy`, `sudo journalctl -u cloudlab -u cloudlab-ssh -u caddy -n 60`. After reboot, run `sudo roundctl practice` to reopen classroom SSH. The main admin service remains separate on port 22.
@@ -60,7 +69,7 @@ bash /root/install.sh DROPLET_IP 24
 
 ## Race controls — **admin terminal**, never a student seat
 
-1. `sudo roundctl ready` stops the entire student SSH service, disconnects all seats, closes logins, resets scores and creates one new target per seat at the same randomly selected relative path. This preserves saved web pages but **loses unsaved editor work**. Project `/#17` and wait for “Get ready…”.
+1. `sudo roundctl ready` stops the entire student SSH service, disconnects all seats, closes logins, resets scores and creates one new target per seat at the same randomly selected relative path. This preserves saved web pages but **loses unsaved editor work**. Project `/slides#17` and wait for “Get ready…”.
 2. `sudo roundctl go` starts timing and reopens student SSH. Reveal a hint every 30–45 seconds by clicking it on the projected slide. Each student starts in `/work` and runs `find . -name WIN_THE_GAME.txt`. If the result were `./library/maps/WIN_THE_GAME.txt`, iron would run `echo "iron" >> ./library/maps/WIN_THE_GAME.txt`.
 3. The board checks for an exact username line in that seat’s real target. First observed valid writes are ranked by file modification time, not roster scan order. Results remain if a student disconnects. This checks the outcome, not which editor/command produced it. Scores are in memory: don't restart the dashboard mid-round. Refreshing the browser is fine.
 4. Repeat `ready` then `go` for a rematch. `sudo roundctl practice` returns to unscored logins. To close access at the end, run `sudo roundctl ready`, then **destroy the Droplet**, remove any optional DNS record, discard slips, and delete any local credential copies. Stopping SSH alone leaves public pages online.

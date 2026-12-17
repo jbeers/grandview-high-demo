@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd /work/web
+export OPENCODE_API_KEY=$(< /etc/pi/seat)
+cat /etc/pi/models.json > /tmp/models.json
+exec /bin/node --max-old-space-size=160 /opt/pi/dist/bundle/cli.js \
+  --agent-dir /tmp --no-session --offline --no-approve --no-extensions --no-mcp \
+  --no-context-files --tools read,edit,write --model opencode-go/subq-savant-1.4-free --thinking low \
+  --append-system-prompt 'Help a beginner learn HTML. Work only on /work/web/test.html. Use inline CSS without JavaScript or external resources. Keep the file below 64 KiB. Never ask for personal information, credentials or photos. Explain changes briefly.' "$@"

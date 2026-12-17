@@ -1,0 +1,54 @@
+#!/bin/bash
+# Temporary IPv4 exceptions only. Do not change persistent UFW rules.
+set -euo pipefail
+chain=CLOUDLAB_PUBLIC
+unit=cloudlab-close
+exec 9>/run/lock/cloudlab-public.lock
+flock 9
+fw() { iptables -w 5 "$@"; }
+close() {
+  if fw -S "$chain" >/dev/null 2>&1; then
+    if fw -C INPUT -j "$chain" 2>/dev/null; then fw -D INPUT -j "$chain"; fi
+    fw -F "$chain"
+    fw -X "$chain"
+  fi
+  systemctl stop "$unit.timer" 2>/dev/null || true
+}
+case ${1:-} in
+  open)
+    [[ $# -le 2 ]] || exit 2
+    if [[ $# == 2 ]]; then
+      hotspot=$(python3 -c 'import ipaddress,sys; print(ipaddress.IPv4Address(sys.argv[1]))' "$2")
+    fi
+    if fw -S "$chain" >/dev/null 2>&1; then
+      echo 'Already opened. Check classctl status or run classctl close first.' >&2
+      exit 1
+    fi
+    end=$(date -u -d '+3 hours' +%FT%T)
+    fw -N "$chain"
+    trap close ERR
+    allow() { fw -A "$chain" -p tcp --syn -m time --datestop "$end" "$@" -j ACCEPT; }
+    allow --dport 80
+    allow --dport 2222 -m hashlimit --hashlimit-name cloudlab --hashlimit-mode srcip \
+      --hashlimit-upto 60/minute --hashlimit-burst 40 --hashlimit-htable-expire 60000
+    if [[ -n ${hotspot:-} ]]; then allow -s "$hotspot" --dport 22; fi
+    systemd-run --quiet --unit="$unit" --on-active=3h --timer-property=AccuracySec=1s /usr/local/sbin/classctl close
+    fw -I INPUT 1 -j "$chain"
+    trap - ERR
+    echo "Public IPv4 access to 80 and 2222 until $end UTC."
+    if [[ -n ${hotspot:-} ]]; then echo "Temporary admin SSH from $hotspot only (in addition to normal access)."; fi ;;
+  close)
+    if ! fw -S "$chain" >/dev/null 2>&1; then echo 'Temporary access already closed.'; exit 0; fi
+    close
+    # UFW accepts established connections after their original allow rule is removed.
+    ss -K -4 -t state established '( sport = :2222 or sport = :80 )' >/dev/null
+    echo 'Temporary access closed. Website and student SSH connections disconnected.' ;;
+  status)
+    if fw -C INPUT -j "$chain" 2>/dev/null; then
+      fw -S "$chain"
+      systemctl list-timers "$unit.timer" --no-pager
+    else
+      echo 'Temporary access closed.'
+    fi ;;
+  *) echo 'Usage: classctl open [HOTSPOT_IPV4] | status | close' >&2; exit 2 ;;
+esac

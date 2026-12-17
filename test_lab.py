@@ -57,13 +57,22 @@ class LabTest(unittest.TestCase):
             try:
                 def get(path):
                     return urllib.request.urlopen(f'http://127.0.0.1:{http.server_port}{path}', timeout=2)
-                self.assertIn(b'Cloud Lab', get('/').read())
+                home = get('/').read()
+                self.assertIn(b'href="/slides"', home)
+                self.assertIn(b'href="/site/neon/"', home)
+                self.assertIn(b'href="/site/gold/"', home)
+                self.assertNotIn(b'/site/iron/', home)
+                self.assertIn(b'/deck.js', get('/slides').read())
+                self.assertIn(b'web/test.html', get('/site/gold/').read())
+                with get('/site/neon/') as page:
+                    self.assertEqual(page.read(), self.web.read_bytes())
+                    self.assertIn('sandbox', page.headers['Content-Security-Policy'])
                 self.assertEqual(json.load(get('/status'))['published'], ['neon'])
                 url = '/site/neon/test.html'
                 with get(url) as response:
                     self.assertEqual(response.read(), self.web.read_bytes())
                     self.assertIn('sandbox', response.headers['Content-Security-Policy'])
-                for path in ['/site/gold/test.html', '/site/neon/../secret', '/roundctl', '/status/go']:
+                for path in ['/site/iron/', '/site/gold/test.html', '/site/neon/../secret', '/roundctl', '/status/go']:
                     with self.assertRaises(urllib.error.HTTPError) as error:
                         get(path)
                     self.assertEqual(error.exception.code, 404)
