@@ -24,6 +24,17 @@ strong{color:var(--ink)}.note{font-size:1.8cqw;border-left:.32cqw solid #86a8ff;
 .join{display:inline-block;color:var(--blue);background:#edf4ff;padding:.7em 1em;border-radius:.55em;font:600 1.85cqw monospace;text-decoration:none;max-width:100%;overflow-wrap:anywhere;align-self:flex-start}.join:hover{text-decoration:underline}.join:before{content:'↗  '}
 .pair,.trio,.grid,.rows{display:grid;gap:1.5cqw}.pair{grid-template-columns:1fr 1fr}.trio{grid-template-columns:repeat(3,1fr)}
 .pair>div,.trio>div{border:1px solid var(--line);border-radius:1.3cqw;padding:2.3cqw;color:var(--muted);background:#f9fbff;font-size:1.95cqw}
+.routing{gap:1.35cqw}
+.route{display:grid;grid-template-columns:23% 1fr 23%;gap:.6em 1em;font-size:1.65cqw;text-align:center}
+.route>strong{grid-column:1/-1;text-align:left}
+.endpoint{display:grid;align-content:center;background:#f7f9fc;border:1px solid var(--line);border-radius:.7em;font-weight:700;overflow-wrap:anywhere}
+.endpoint span,.endpoint code{font-size:.9em;font-weight:500}
+.messages{display:grid;gap:.45em;color:var(--muted)}
+.messages span{position:relative;padding-bottom:.25em;border-bottom:2px solid currentColor}
+.messages span:after{content:'';position:absolute;right:0;bottom:-.34em;border:.3em solid transparent;border-left:.55em solid currentColor;border-right:0}
+.messages span+span:after{right:auto;left:0;transform:rotate(180deg)}
+.direct .endpoint{background:var(--soft);border-color:#b1c7ff}
+.direct .messages{color:var(--blue)}
 .flow>div:last-child{background:var(--soft);border-color:#bccfff}
 code,pre,kbd{font-family:ui-monospace,'SFMono-Regular',Consolas,monospace;overflow-wrap:anywhere}
 code{color:var(--blue);font-size:.97em}kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:.35em;padding:.06em .35em;color:var(--ink)}
@@ -46,5 +57,6 @@ aside{font-size:13px;color:var(--muted);gap:.7em;flex-wrap:wrap;justify-content:
 @media(max-aspect-ratio: 11/10),(max-width:740px){
 body{padding:0;justify-content:flex-start}main,body:has(aside:not([hidden])) main{width:100%;border-radius:0}header,footer{padding:14px;gap:10px}header strong{font-size:17px}b{font-size:16px}#full,#title{display:none}
 section{min-height:72vh;padding:32px 6vw;gap:18px}.hero{grid-template-columns:1fr;gap:22px}.network{width:62%;margin:auto}.hero p{font-size:19px;max-width:none;margin:20px 0}
+.route{font-size:14px;gap:10px 5px;grid-template-columns:21% 1fr 29%}.routing{gap:20px}.endpoint code{font-size:11px}
 article,.summary,.pair>div,.trio>div,.note{font-size:17px}small{font-size:13px}h1{font-size:13vw}h2{font-size:9vw}h3{font-size:21px}.join,pre,#hint{font-size:16px;padding:14px}.pair,.trio{grid-template-columns:1fr;gap:12px}.pair>div,.trio>div{padding:18px}.rows,.compact{font-size:16px;grid-template-columns:1fr}.rows>code{border:none;font-weight:bold;padding-top:12px}.summary{align-items:start;flex-direction:column;font-size:14px}.grid{grid-template-columns:repeat(3,1fr);gap:5px}.grid>*,.grid>.finished{font-size:12px;gap:4px;padding:7px 4px}section:has(.grid){padding-block:26px;gap:14px}.race h2{font-size:8vw}#hints{font-size:14px}#track{height:4px}aside{padding:10px}
 }

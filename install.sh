@@ -5,9 +5,15 @@ umask 022
 cd "$(dirname "$0")"
 source /etc/os-release
 [[ $EUID == 0 && $ID == ubuntu && $VERSION_ID == 24.04 ]] || { echo 'Use root on Ubuntu 24.04'; exit 1; }
-host=${1:?Usage: sudo bash install.sh lab.your-domain.org 24}
+host=${1:?Usage: sudo bash install.sh DROPLET_IP 24}
 count=${2:-24}
-[[ $host =~ ^[a-zA-Z0-9.-]+$ && $count =~ ^([1-9]|[12][0-9]|3[0-6])$ ]] || { echo 'Use a DNS name and 1–36 seats'; exit 1; }
+[[ $host =~ ^[a-zA-Z0-9.-]+$ && $count =~ ^([1-9]|[12][0-9]|3[0-6])$ ]] || { echo 'Use an IPv4 address or DNS name and 1–36 seats'; exit 1; }
+origin="https://$host"
+if [[ $host =~ ^[0-9.]+$ ]]; then
+  python3 -c 'import ipaddress, sys; ipaddress.IPv4Address(sys.argv[1])' "$host"
+  # Explicit HTTP avoids Caddy issuing a locally trusted certificate for an IP.
+  origin="http://$host"
+fi
 root=/srv/cloudlab
 [[ ! -e $root ]] || { echo 'Already installed or partial install; use a fresh Droplet'; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
@@ -16,10 +22,10 @@ apt-get install -y openssh-server nano ncurses-term caddy python3 procps nftable
 mkdir -p "$root" /opt/cloudlab
 install -m644 server.py index.html deck.css deck.js /opt/cloudlab/
 install -m755 roundctl /usr/local/sbin/
-python3 - "$host" "$count" > "$root/config.json" <<'PY'
+python3 - "$host" "$count" "$origin" > "$root/config.json" <<'PY'
 import json, sys
 from server import ELEMENTS
-print(json.dumps(dict(host=sys.argv[1], users=ELEMENTS[:int(sys.argv[2])], speaker='Jacob')))
+print(json.dumps(dict(host=sys.argv[1], origin=sys.argv[3], users=ELEMENTS[:int(sys.argv[2])], speaker='Jacob')))
 PY
 mapfile -t users < <(python3 -c 'import json; print(*json.load(open("/srv/cloudlab/config.json"))["users"], sep="\n")')
 [[ ${#users[@]} == "$count" ]]
@@ -101,11 +107,11 @@ Restart=on-failure
 [Install]
 WantedBy=multi-user.target
 UNIT
-printf '%s {\n  reverse_proxy 127.0.0.1:8787\n}\n' "$host" > /etc/caddy/Caddyfile
+printf '%s {\n  reverse_proxy 127.0.0.1:8787\n}\n' "$origin" > /etc/caddy/Caddyfile
 systemctl daemon-reload
 /usr/local/sbin/roundctl practice
 systemctl enable --now cloudlab
 systemctl enable --now caddy
 systemctl reload caddy
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-echo "Deck: https://$host  |  Print privately: /root/seats.txt"
+echo "Deck: $origin  |  Print privately: /root/seats.txt"

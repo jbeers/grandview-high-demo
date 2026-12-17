@@ -113,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     live = '--live' in sys.argv
     config = json.loads((ROOT / 'config.json').read_text()) if live else {
-        'host': 'lab.example.org', 'users': ELEMENTS[:24], 'preview': True, 'speaker': 'Jacob'}
+        'host': '203.0.113.42', 'origin': 'http://203.0.113.42', 'users': ELEMENTS[:24], 'preview': True, 'speaker': 'Jacob'}
     board = Board(config)
     snapshot = None
     if live:

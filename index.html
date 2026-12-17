@@ -46,6 +46,24 @@
 <p>A <strong>server</strong> is a computer that answers requests from other computers. This page is one of its answers.</p>
 <div class="pair flow"><div><h3>Your browser</h3>“Can I have the slides?”</div><div><h3>Our server</h3>“Here’s the page.”</div></div>
 <p class="note">We rented a small virtual computer in a data center. That’s our piece of the cloud. It runs Linux, an operating system like Windows or macOS.</p></section>
+<section data-title="DNS and IP addresses" class="routing">
+<small>Behind the browser · Addresses</small>
+<h2>How does your browser find us?</h2>
+<p>A <strong>hostname</strong> is a name people remember. An <strong>IP address</strong> tells computers where to send data.</p>
+<div class="route">
+<strong>1 · Look up a name</strong>
+<div class="endpoint">Browser</div>
+<div class="messages"><span>What’s the IP for <code>lab.example.org</code>?</span><span>Example answer: <code>203.0.113.42</code></span></div>
+<div class="endpoint">DNS<span>Internet directory</span></div>
+</div>
+<div class="route direct">
+<strong>2 · Ask for the page</strong>
+<div class="endpoint">Browser</div>
+<div class="messages"><span>Send me the slides</span><span>Here’s the web page</span></div>
+<div class="endpoint">Our server<code data-destination></code></div>
+</div>
+<p class="note" data-address-note></p>
+</section>
 <section data-title="Open a terminal"><small>Get ready</small><h2>Open a terminal.</h2>
 <p>A terminal lets you talk to a computer by typing commands. Right now, you’re talking to your own computer.</p>
 <div class="pair"><div><h3>Windows</h3>Press the Windows key, type <strong>PowerShell</strong>, then press Enter.</div><div><h3>Mac</h3>Press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <strong>Terminal</strong>, then press Return.</div></div>

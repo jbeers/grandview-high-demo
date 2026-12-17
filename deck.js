@@ -88,13 +88,18 @@ function draw() {
 }
 function initialize() {
 
-  $('[data-home]').textContent = state.host
+  const origin = state.origin || 'https://' + state.host
+  $('[data-home]').textContent = origin
+  $('[data-destination]').textContent = state.host
+  $('[data-address-note]').textContent = /^\d+\.\d+\.\d+\.\d+$/.test(state.host)
+    ? `We rented this server for a few hours and didn’t give it a name. Type ${origin} to skip step 1.`
+    : `Today we use ${state.host}. If you already know a server’s IP address, you can skip the name lookup.`
   $('[data-home]').href = '/'
   $('[data-speaker]').textContent = state.speaker
   all('[data-ssh]').forEach(node => node.textContent = ssh())
   all('[data-example]').forEach(node => node.textContent = example())
   $('[data-page]').href = page(example())
-  $('[data-page]').textContent = state.host + page(example())
+  $('[data-page]').textContent = origin + page(example())
   if (state.preview) rehearsal()
 }
 function rehearsal() {
